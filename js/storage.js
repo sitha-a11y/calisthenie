@@ -3,7 +3,7 @@
 const STORAGE_KEY = 'calisthenie-data';
 const DATA_VERSION = 1;
 const STRETCH_VERSION = 2; // 2 = étirements du matin en version courte (~8 min)
-const LAYOUT_VERSION = 2;  // 2 = nouvelle organisation des jours (gainage le jeudi, jambes le mercredi…)
+const LAYOUT_VERSION = 3;  // 3 = nouvelle organisation des jours (jambes le mercredi, gainage le samedi…)
 
 // ---------- Catégories ----------
 
@@ -200,7 +200,7 @@ function normalizeData(data) {
 
   // Anciennes données : étirements du matin en version courte, puis nouvelle organisation des jours.
   updateOnce(data, 'stretchVersion', STRETCH_VERSION, 'dailyRoutines', () => shortenMorningStretches(data));
-  updateOnce(data, 'layoutVersion', LAYOUT_VERSION, 'weeks', () => reorganizeWeeks(data));
+  updateOnce(data, 'layoutVersion', LAYOUT_VERSION, 'weeks', () => reorganizeWeeksV3(data, layoutVersion));
 
   data.customLibrary = Array.isArray(data.customLibrary) ? data.customLibrary : [];
   data.progress = data.progress && typeof data.progress === 'object' ? data.progress : {};
