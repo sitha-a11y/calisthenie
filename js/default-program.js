@@ -30,6 +30,14 @@ const MAX_MINUS_ONE = 'S’arrêter 1 rep avant l’échec – noter le nombre d
 const maxMinusOne = (name, category, options = {}) =>
   P(name, category, Object.assign({ sets: 1, toMax: true, note: MAX_MINUS_ONE }, options));
 
+// Les exercices "1 × max (−1), gilet" de la fin de séance
+const VESTED_MAX = {
+  Pompes: { category: 'push', lib: 'Push Up' },
+  Tractions: { category: 'pull', lib: 'Pull Up' },
+  'Ring Dip': { category: 'push', lib: 'Ring Dip' },
+};
+const vestedMax = (name) => maxMinusOne(name, VESTED_MAX[name].category, { lib: VESTED_MAX[name].lib, vest: true });
+
 // Repos par défaut : 2 min 30 pour les skills et la force, 1 min pour le gainage et le cou
 // ("le reste" à 1 min 30 est indiqué exercice par exercice avec rest: REST_OTHER).
 // Pas de repos pour les échauffements, les exercices en 1 seule série
@@ -44,18 +52,17 @@ function defaultRest(spec) {
 // ---------- Séances identiques en semaine A et B ----------
 
 const MONDAY = {
-  title: 'Handstand + équilibre', note: '~25 min · Natation', exercises: () => [
+  title: 'Handstand + équilibre', note: 'Natation', exercises: () => [
     W('Poignets', 'mobility', { type: 'hold', sets: 1, target: 120 }),
     W('Frog Stand', 'push', { lib: 'Frog Stand / Crow Pose', type: 'hold', sets: 3, target: 15 }),
     P('Handstand ventre face au mur', 'push', { lib: 'Wall HS', type: 'hold', sets: 4, target: 40 }),
     P('Kick-ups libres', 'push', { lib: 'Handstand', type: 'hold', sets: 1, target: 300, note: 'Viser 2-3 s sans le mur' }),
     P('Side to Side Shift', 'push', { lib: 'Side to Side Shift', sets: 3, target: 10, note: 'Ventre face au mur · 5 par côté' }),
-    maxMinusOne('Pompes', 'push', { lib: 'Push Up', vest: true }),
   ],
 };
 
-const THURSDAY = {
-  title: 'Cou + prévention', note: '~30 min · Boxe plus tard', exercises: () => [
+const NECK_DAY = {
+  title: 'Cou + prévention', note: '~30 min', exercises: () => [
     P('Neck curls', 'neck', { sets: 2, target: 15 }),
     P('Neck extensions', 'neck', { sets: 2, target: 15 }),
     P('Neck side crunches', 'neck', { sets: 2, target: 12, perSide: 'côté' }),
@@ -65,7 +72,7 @@ const THURSDAY = {
     P('RTO Support Hold', 'push', { lib: 'RTO Support Hold', type: 'hold', sets: 3, target: 20, rest: REST_OTHER }),
     P('Hefesto curl', 'pull', { sets: 3, target: 5, rest: REST_OTHER }),
     P('Pompes doigts', 'push', { sets: 2, toMax: true, rest: REST_OTHER, note: 'Pour les doigts, MMA plus tard' }),
-    maxMinusOne('Ring Dip', 'push', { lib: 'Ring Dip', vest: true }),
+    vestedMax('Tractions'),
   ],
 };
 
@@ -85,16 +92,7 @@ const SUNDAY_NOTE = '~45 min · Récup complète entre les séries, vitesse max'
 const DEFAULT_PROGRAM = {
   A: {
     mon: MONDAY,
-    tue: { title: 'Gainage', note: '~25 min', exercises: () => [
-      P('Adv Tuck Dragon Flag', 'core', { lib: 'Advanced Tuck Dragon Flag', sets: 3, target: 5 }),
-      P('Hanging Straight Leg Toes to Bar', 'core', { lib: 'Hanging Straight Leg Toes to Bar', sets: 3, target: 10 }),
-      P('Ab wheel', 'core', { sets: 3, target: 8 }),
-      P('Reverse Hyperextension', 'core', { lib: 'Reverse Hyperextension', sets: 3, target: 12,
-        note: 'À plat ventre au bord du lit, lever les jambes. Sinon : arch body hold 2 × 20 s' }),
-      P('Hollow rock hold', 'core', { type: 'hold', sets: 2, target: 30 }),
-      maxMinusOne('Tractions', 'pull', { lib: 'Pull Up', vest: true }),
-    ] },
-    wed: { title: 'Push horizontal (planche)', note: '~50 min', exercises: () => [
+    tue: { title: 'Push horizontal (planche)', note: '~50 min', exercises: () => [
       wristsScap(),
       W('Planche Lean', 'push', { lib: 'Planche Lean', type: 'hold', sets: 3, target: 15 }),
       P('Tuck Planche', 'push', { lib: 'Tuck Planche', type: 'hold', sets: 3, target: 15 }),
@@ -103,8 +101,7 @@ const DEFAULT_PROGRAM = {
       P('One Arm Push Up', 'push', { lib: 'One Arm Push Up', sets: 3, target: 5, perSide: 'bras' }),
       P('RTO PP Push Up', 'push', { lib: 'RTO PP PU', sets: 3, target: 8, rest: REST_OTHER }),
     ] },
-    thu: THURSDAY,
-    fri: { title: 'Jambes', note: '~55 min', exercises: () => [
+    wed: { title: 'Jambes', note: '~55 min', exercises: () => [
       legsWarmup(),
       W('Saut masaï', 'legs', { sets: 3, target: 20 }),
       P('Pistol Squat', 'legs', { lib: 'Pistol Squat', sets: 4, target: 5, perSide: 'jambe', vest: true,
@@ -114,7 +111,17 @@ const DEFAULT_PROGRAM = {
       P('Sissy squat', 'legs', { sets: 3, target: 10, rest: REST_OTHER }),
       ...legsEnd(),
     ] },
-    sat: { title: 'Pull horizontal (levers)', note: '~50 min', exercises: () => [
+    thu: { title: 'Gainage', note: '~25 min', exercises: () => [
+      P('Adv Tuck Dragon Flag', 'core', { lib: 'Advanced Tuck Dragon Flag', sets: 3, target: 5 }),
+      P('Hanging Straight Leg Toes to Bar', 'core', { lib: 'Hanging Straight Leg Toes to Bar', sets: 3, target: 10 }),
+      P('Ab wheel', 'core', { sets: 3, target: 8 }),
+      P('Reverse Hyperextension', 'core', { lib: 'Reverse Hyperextension', sets: 3, target: 12,
+        note: 'À plat ventre au bord du lit, lever les jambes. Sinon : arch body hold 2 × 20 s' }),
+      P('Hollow rock hold', 'core', { type: 'hold', sets: 2, target: 30 }),
+      vestedMax('Pompes'),
+      vestedMax('Ring Dip'),
+    ] },
+    fri: { title: 'Pull horizontal (levers)', note: '~50 min', exercises: () => [
       scapPulls(),
       W('Skin the Cat', 'pull', { lib: 'Skin the Cat', sets: 2, target: 3 }),
       P('Front Lever', 'pull', { lib: 'Front Lever', type: 'hold', sets: 1, toMax: true, note: 'Test, 1 seul essai' }),
@@ -124,6 +131,7 @@ const DEFAULT_PROGRAM = {
       P('Adv Tuck FL Row', 'pull', { lib: 'Adv Tuck FL Row', sets: 3, target: 8 }),
       P('One Arm Row', 'pull', { lib: 'One Arm Row', sets: 3, target: 6, perSide: 'bras', rest: REST_OTHER }),
     ] },
+    sat: NECK_DAY,
     sun: { title: 'Explosivité', note: SUNDAY_NOTE, exercises: () => [
       sundayWarmup(),
       P('Box jumps', 'cardio', { sets: 4, target: 3, rest: 120, note: `Sans gilet · ${BOX_NOTE}` }),
@@ -139,15 +147,7 @@ const DEFAULT_PROGRAM = {
 
   B: {
     mon: MONDAY,
-    tue: { title: 'Gainage compression', note: '~25 min', exercises: () => [
-      P('45° V-Sit', 'core', { lib: '45° V-Sit', type: 'hold', sets: 4, target: 8 }),
-      P('L raise fesses au sol', 'core', { sets: 3, target: 10 }),
-      P('Copenhagen plank', 'core', { type: 'hold', sets: 3, target: 20, perSide: 'côté' }),
-      P('Arch body hold (superman)', 'core', { type: 'hold', sets: 3, target: 20 }),
-      P('Hollow rock hold', 'core', { type: 'hold', sets: 2, target: 30 }),
-      maxMinusOne('Tractions', 'pull', { lib: 'Pull Up', vest: true }),
-    ] },
-    wed: { title: 'Push vertical (handstand)', note: '~45 min', exercises: () => [
+    tue: { title: 'Push vertical (handstand)', note: '~45 min', exercises: () => [
       wristsScap(),
       W('Wall HS', 'push', { lib: 'Wall HS', type: 'hold', sets: 2, target: 30 }),
       P('Wall HS Push Up', 'push', { lib: 'Wall HS PU', sets: 4, target: 5, note: 'Négatives si besoin' }),
@@ -156,8 +156,7 @@ const DEFAULT_PROGRAM = {
       P('V-sit to tuck planche', 'push', { sets: 3, target: 4 }),
       P('Bridge one leg push-ups', 'push', { sets: 2, target: 5, perSide: 'jambe', rest: REST_OTHER }),
     ] },
-    thu: THURSDAY,
-    fri: { title: 'Jambes', note: '~55 min', exercises: () => [
+    wed: { title: 'Jambes', note: '~55 min', exercises: () => [
       legsWarmup(),
       W('Box jumps 1 jambe', 'legs', { sets: 4, target: 3, perSide: 'jambe', vest: true, note: BOX_NOTE }),
       P('Pistol Squat', 'legs', { lib: 'Pistol Squat', sets: 3, target: 6, perSide: 'jambe', note: 'Tempo lent, 3 s de descente' }),
@@ -167,7 +166,16 @@ const DEFAULT_PROGRAM = {
       P('Sprinter lunge', 'legs', { sets: 3, target: 8, perSide: 'jambe', vest: true, rest: REST_OTHER }),
       ...legsEnd(),
     ] },
-    sat: { title: 'Pull vertical (one arm + muscle-up)', note: '~50 min', exercises: () => [
+    thu: { title: 'Gainage compression', note: '~25 min', exercises: () => [
+      P('45° V-Sit', 'core', { lib: '45° V-Sit', type: 'hold', sets: 4, target: 8 }),
+      P('L raise fesses au sol', 'core', { sets: 3, target: 10 }),
+      P('Copenhagen plank', 'core', { type: 'hold', sets: 3, target: 20, perSide: 'côté' }),
+      P('Arch body hold (superman)', 'core', { type: 'hold', sets: 3, target: 20 }),
+      P('Hollow rock hold', 'core', { type: 'hold', sets: 2, target: 30 }),
+      vestedMax('Pompes'),
+      vestedMax('Ring Dip'),
+    ] },
+    fri: { title: 'Pull vertical (one arm + muscle-up)', note: '~50 min', exercises: () => [
       scapPulls(),
       W('Pull-ups faciles', 'pull', { lib: 'Pull Up', sets: 2, target: 5 }),
       P('Muscle Up stricts', 'pull', { lib: 'Muscle Up', sets: 4, target: 4, note: 'Lents, sans kip' }),
@@ -180,6 +188,7 @@ const DEFAULT_PROGRAM = {
       P('Straddle FL', 'pull', { lib: 'Straddle FL', type: 'hold', sets: 3, target: 6, note: 'Rappel front lever' }),
       P('Dead hang', 'pull', { type: 'hold', sets: 1, target: 60, rest: REST_OTHER }),
     ] },
+    sat: NECK_DAY,
     sun: { title: 'Explosivité 2', note: SUNDAY_NOTE, exercises: () => [
       sundayWarmup(),
       P('Bonds sur 1 jambe', 'cardio', { sets: 4, target: 3, perSide: 'jambe', rest: 120 }),
@@ -256,6 +265,12 @@ const DEFAULT_PROGRAM = {
   ],
 };
 
+// Identifiant d'un exercice du chart d'après son nom
+const chartId = (name) => {
+  const family = LIBRARY_DATA.flatMap((s) => s.families).find((f) => f.items.some(([n]) => n === name));
+  return family ? `${family.id}-${slugify(name)}` : null;
+};
+
 // Applique le programme aux données et ajoute tes exercices perso dans la famille "Hors chart" (sans doublons).
 // Les couleurs, la progression, le poids du gilet et les autres exercices perso sont toujours conservés.
 //   weeks : remplacer les semaines A et B
@@ -278,12 +293,6 @@ function applyDefaultProgram(data, { weeks = true, daily = true } = {}) {
       data.customLibrary.push(item);
     }
     return item;
-  };
-
-  // Identifiant d'un exercice du chart d'après son nom
-  const chartId = (name) => {
-    const family = LIBRARY_DATA.flatMap((s) => s.families).find((f) => f.items.some(([n]) => n === name));
-    return family ? `${family.id}-${slugify(name)}` : null;
   };
 
   const makeExercise = (spec) => createExercise({
@@ -369,6 +378,57 @@ function shortenMorningStretches(data) {
           ex.howTo = ex.howTo.replace('20 s de relâchement', '15 s de relâchement').replace('jusqu’à 60 s', 'jusqu’à 45 s');
         }
       });
+    });
+  });
+}
+
+// Réorganisation (une seule fois) des jours déjà enregistrés : chaque séance part, telle quelle, sur son nouveau jour.
+// Chaque séance est reconnue à son titre ; si tu l'as renommée, à son ancien jour.
+const WEEK_LAYOUT = [
+  // [début du titre, ancien jour, nouveau jour]
+  ['handstand', 'mon', 'mon'],
+  ['gainage', 'tue', 'thu'],
+  ['push', 'wed', 'tue'],
+  ['cou', 'thu', 'sat'],
+  ['jambes', 'fri', 'wed'],
+  ['pull', 'sat', 'fri'],
+  ['explosivité', 'sun', 'sun'],
+];
+// Les "1 × max, gilet" qui changent de jour : [nom, depuis, vers] (nouveaux jours)
+const VESTED_MAX_MOVES = [['Pompes', 'mon', 'thu'], ['Ring Dip', 'sat', 'thu'], ['Tractions', 'thu', 'sat']];
+
+function reorganizeWeeks(data) {
+  ['A', 'B'].forEach((w) => {
+    const week = data.weeks[w];
+    const from = {}; // nouveau jour → jour actuel
+    WEEK_LAYOUT.forEach(([title, , to]) => {
+      const found = DAY_KEYS.filter((key) => week[key].title.trim().toLowerCase().startsWith(title));
+      if (found.length === 1) [from[to]] = found;
+    });
+    WEEK_LAYOUT.forEach(([, oldKey, to]) => { if (!from[to]) from[to] = oldKey; });
+    // Chaque jour doit servir exactement une fois, sinon on ne touche pas à cette semaine
+    if (new Set(Object.values(from)).size !== DAY_KEYS.length) return;
+
+    data.weeks[w] = {};
+    DAY_KEYS.forEach((key) => { data.weeks[w][key] = week[from[key]]; });
+    const days = data.weeks[w];
+
+    days.mon.note = 'Natation';
+    const withoutBoxing = (note) => note.replace(/\s*·?\s*Boxe plus tard/i, '').trim();
+    DAY_KEYS.forEach((key) => {
+      const owners = [days[key], ...days[key].exercises];
+      owners.filter((o) => /Boxe plus tard/i.test(o.note)).forEach((o) => { o.note = withoutBoxing(o.note); });
+    });
+
+    VESTED_MAX_MOVES.forEach(([name, source, target]) => {
+      const matches = (ex) => ex.name.trim().toLowerCase() === name.toLowerCase() && ex.toMax && ex.role !== 'warmup';
+      const moved = [...days[target].exercises, ...days[source].exercises].find(matches) || createExercise({
+        name, category: VESTED_MAX[name].category, libraryId: chartId(VESTED_MAX[name].lib),
+      });
+      days[source].exercises = days[source].exercises.filter((ex) => !matches(ex));
+      days[target].exercises = [...days[target].exercises.filter((ex) => ex !== moved), moved];
+      Object.assign(moved, { sets: 1, target: null, toMax: true, vest: true });
+      if (!moved.note.includes('1 rep avant')) moved.note = [moved.note, MAX_MINUS_ONE].filter(Boolean).join(' · ');
     });
   });
 }
