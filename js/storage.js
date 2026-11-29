@@ -2,6 +2,7 @@
 
 const STORAGE_KEY = 'calisthenie-data';
 const DATA_VERSION = 1;
+const STRETCH_VERSION = 2; // 2 = étirements du matin en version courte (~8 min)
 
 // ---------- Catégories ----------
 
@@ -130,6 +131,7 @@ function createDefaultData() {
       vestKg: 7,                  // poids du gilet lesté
       testCycleStart: toISODate(mondayOf(new Date())), // départ du cycle de 4 semaines (la 4e = semaine de test)
       testBannerDismissed: null,  // lundi de la semaine de test dont le bandeau a été fermé
+      stretchVersion: STRETCH_VERSION,
     },
     categories: createDefaultCategories(),
     weeks: { A: createEmptyWeek(), B: createEmptyWeek() },
@@ -149,7 +151,8 @@ function createDefaultData() {
 function normalizeData(data) {
   const defaults = createDefaultData();
   data.version = data.version || DATA_VERSION;
-  data.settings = Object.assign({}, defaults.settings, data.settings);
+  const stretchVersion = (data.settings && data.settings.stretchVersion) || 1;
+  data.settings = Object.assign({}, defaults.settings, data.settings, { stretchVersion });
 
   // On garde les couleurs choisies, et on ajoute les catégories manquantes
   const savedCategories = data.categories || {};
@@ -177,6 +180,19 @@ function normalizeData(data) {
     });
     return r;
   });
+
+  // Anciennes données : étirements du matin en version courte (une seule fois).
+  // En cas de souci, on garde les données telles quelles et on réessaiera au prochain lancement.
+  if (stretchVersion < STRETCH_VERSION) {
+    const before = JSON.stringify(data.dailyRoutines);
+    try {
+      shortenMorningStretches(data);
+      data.settings.stretchVersion = STRETCH_VERSION;
+    } catch (error) {
+      data.dailyRoutines = JSON.parse(before);
+      console.error('Mise à jour des étirements impossible.', error);
+    }
+  }
 
   data.customLibrary = Array.isArray(data.customLibrary) ? data.customLibrary : [];
   data.progress = data.progress && typeof data.progress === 'object' ? data.progress : {};
