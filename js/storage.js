@@ -4,6 +4,7 @@ const STORAGE_KEY = 'calisthenie-data';
 const DATA_VERSION = 1;
 const STRETCH_VERSION = 2; // 2 = étirements du matin en version courte (~8 min)
 const LAYOUT_VERSION = 3;  // 3 = nouvelle organisation des jours (jambes le mercredi, gainage le samedi…)
+const MONDAY_VERSION = 2;  // 2 = "L-sit press au mur" ajouté au lundi
 
 // ---------- Catégories ----------
 
@@ -134,6 +135,7 @@ function createDefaultData() {
       testBannerDismissed: null,  // lundi de la semaine de test dont le bandeau a été fermé
       stretchVersion: STRETCH_VERSION,
       layoutVersion: LAYOUT_VERSION,
+      mondayVersion: MONDAY_VERSION,
     },
     categories: createDefaultCategories(),
     weeks: { A: createEmptyWeek(), B: createEmptyWeek() },
@@ -169,7 +171,8 @@ function normalizeData(data) {
   data.version = data.version || DATA_VERSION;
   const stretchVersion = (data.settings && data.settings.stretchVersion) || 1;
   const layoutVersion = (data.settings && data.settings.layoutVersion) || 1;
-  data.settings = Object.assign({}, defaults.settings, data.settings, { stretchVersion, layoutVersion });
+  const mondayVersion = (data.settings && data.settings.mondayVersion) || 1;
+  data.settings = Object.assign({}, defaults.settings, data.settings, { stretchVersion, layoutVersion, mondayVersion });
 
   // On garde les couleurs choisies, et on ajoute les catégories manquantes
   const savedCategories = data.categories || {};
@@ -203,6 +206,7 @@ function normalizeData(data) {
   updateOnce(data, 'layoutVersion', LAYOUT_VERSION, 'weeks', () => reorganizeWeeksV3(data, layoutVersion));
 
   data.customLibrary = Array.isArray(data.customLibrary) ? data.customLibrary : [];
+  updateOnce(data, 'mondayVersion', MONDAY_VERSION, 'weeks', () => addLSitPress(data)); // après les semaines et la bibliothèque perso
   data.progress = data.progress && typeof data.progress === 'object' ? data.progress : {};
   data.performances = data.performances && typeof data.performances === 'object' ? data.performances : {};
   Object.values(data.performances).forEach((record) => {

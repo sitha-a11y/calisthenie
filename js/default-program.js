@@ -5,6 +5,7 @@
 // Options :
 //   lib       : nom exact dans la bibliothèque (relie l'exercice au chart) ;
 //               sans "lib", l'exercice est ajouté à la famille "Hors chart"
+//   family    : sans "lib", famille de la bibliothèque où l'ajouter à la place de "Hors chart"
 //   noLibrary : true = ne pas l'ajouter à la bibliothèque (ex. échauffements généraux)
 //   type      : 'reps' (par défaut), 'hold' (secondes) ou 'distance' (mètres)
 //   sets, target : ex. 3 × 12 → sets: 3, target: 12 ; "1 × 5 min" → type 'hold', sets: 1, target: 300
@@ -51,12 +52,18 @@ function defaultRest(spec) {
 
 // ---------- Séances identiques en semaine A et B ----------
 
+const L_SIT_PRESS = P('L-sit press au mur', 'push', { family: 'handstand', sets: 3, target: 5, rest: REST_OTHER,
+  howTo: 'Pieds contre le mur, jambes tendues, mains au sol un peu devant les hanches. Pousse fort, arrondis le haut du dos '
+    + 'et avance les épaules devant les mains pour décoller les pieds. Tiens 1-2 s, redescends lentement. '
+    + 'Trop dur : rapproche-toi du mur. Trop facile : recule.' });
+
 const MONDAY = {
   title: 'Handstand + équilibre', note: 'Natation', exercises: () => [
     W('Poignets', 'mobility', { type: 'hold', sets: 1, target: 120 }),
     W('Frog Stand', 'push', { lib: 'Frog Stand / Crow Pose', type: 'hold', sets: 3, target: 15 }),
     P('Handstand ventre face au mur', 'push', { lib: 'Wall HS', type: 'hold', sets: 4, target: 40 }),
     P('Kick-ups libres', 'push', { lib: 'Handstand', type: 'hold', sets: 1, target: 300, note: 'Viser 2-3 s sans le mur' }),
+    L_SIT_PRESS,
     P('Side to Side Shift', 'push', { lib: 'Side to Side Shift', sets: 3, target: 10, note: 'Ventre face au mur · 5 par côté' }),
     vestedMax('Tractions'),
   ],
@@ -271,46 +278,47 @@ const chartId = (name) => {
   return family ? `${family.id}-${slugify(name)}` : null;
 };
 
+// Exercice perso → on le cherche (ou on le crée) dans sa famille ("Hors chart" par défaut)
+const customItem = (data, spec) => {
+  const familyId = spec.family || CUSTOM_FAMILY_ID;
+  let item = data.customLibrary.find((c) =>
+    c.familyId === familyId && c.name.toLowerCase() === spec.name.toLowerCase());
+  if (!item) {
+    item = {
+      id: `perso-${slugify(spec.name)}`,
+      familyId,
+      name: spec.name,
+      level: null,
+      milestone: false,
+      type: spec.type || 'reps',
+      category: spec.category,
+    };
+    data.customLibrary.push(item);
+  }
+  return item;
+};
+
+const makeExercise = (data, spec) => createExercise({
+  name: spec.name,
+  libraryId: spec.noLibrary ? null : (spec.lib ? chartId(spec.lib) : customItem(data, spec).id),
+  category: spec.category,
+  type: spec.type || 'reps',
+  sets: spec.sets === undefined ? null : spec.sets,
+  target: spec.target === undefined ? null : spec.target,
+  toMax: !!spec.toMax,
+  perSide: spec.perSide || null,
+  vest: !!spec.vest,
+  restSec: defaultRest(spec),
+  role: spec.warmup ? 'warmup' : 'main',
+  note: spec.note || '',
+  howTo: spec.howTo || '',
+});
+
 // Applique le programme aux données et ajoute tes exercices perso dans la famille "Hors chart" (sans doublons).
 // Les couleurs, la progression, le poids du gilet et les autres exercices perso sont toujours conservés.
 //   weeks : remplacer les semaines A et B
 //   daily : remplacer les routines quotidiennes (en gardant la rotation en cours)
 function applyDefaultProgram(data, { weeks = true, daily = true } = {}) {
-  // Exercice perso → on le cherche (ou on le crée) dans "Hors chart"
-  const customItem = (spec) => {
-    let item = data.customLibrary.find((c) =>
-      c.familyId === CUSTOM_FAMILY_ID && c.name.toLowerCase() === spec.name.toLowerCase());
-    if (!item) {
-      item = {
-        id: `perso-${slugify(spec.name)}`,
-        familyId: CUSTOM_FAMILY_ID,
-        name: spec.name,
-        level: null,
-        milestone: false,
-        type: spec.type || 'reps',
-        category: spec.category,
-      };
-      data.customLibrary.push(item);
-    }
-    return item;
-  };
-
-  const makeExercise = (spec) => createExercise({
-    name: spec.name,
-    libraryId: spec.noLibrary ? null : (spec.lib ? chartId(spec.lib) : customItem(spec).id),
-    category: spec.category,
-    type: spec.type || 'reps',
-    sets: spec.sets === undefined ? null : spec.sets,
-    target: spec.target === undefined ? null : spec.target,
-    toMax: !!spec.toMax,
-    perSide: spec.perSide || null,
-    vest: !!spec.vest,
-    restSec: defaultRest(spec),
-    role: spec.warmup ? 'warmup' : 'main',
-    note: spec.note || '',
-    howTo: spec.howTo || '',
-  });
-
   if (weeks) {
     ['A', 'B'].forEach((w) => {
       data.weeks[w] = createEmptyWeek();
@@ -320,7 +328,7 @@ function applyDefaultProgram(data, { weeks = true, daily = true } = {}) {
         if (!planned) { day.rest = true; return; }
         day.title = planned.title;
         day.note = planned.note || '';
-        day.exercises = planned.exercises().map(makeExercise);
+        day.exercises = planned.exercises().map((spec) => makeExercise(data, spec));
         sortByRole(day);
       });
     });
@@ -340,7 +348,7 @@ function applyDefaultProgram(data, { weeks = true, daily = true } = {}) {
         groups: routine.groups.map((g) => createDailyGroup({
           name: g.name,
           color: g.color,
-          exercises: g.exercises.map(makeExercise),
+          exercises: g.exercises.map((spec) => makeExercise(data, spec)),
         })),
       });
     });
@@ -434,5 +442,16 @@ function reorganizeWeeksV3(data, fromVersion) {
       Object.assign(moved, { sets: 1, target: null, toMax: true, vest: true });
       if (!moved.note.includes('1 rep avant')) moved.note = [moved.note, MAX_MINUS_ONE].filter(Boolean).join(' · ');
     });
+  });
+}
+
+// Ajoute (une seule fois) "L-sit press au mur" au lundi déjà enregistré, juste après les kick-ups.
+function addLSitPress(data) {
+  ['A', 'B'].forEach((w) => {
+    const { exercises } = data.weeks[w].mon;
+    if (exercises.some((ex) => ex.name.trim().toLowerCase() === L_SIT_PRESS.name.toLowerCase())) return;
+    const kickUps = exercises.findIndex((ex) => ex.name.toLowerCase().includes('kick-ups'));
+    exercises.splice(kickUps === -1 ? exercises.length : kickUps + 1, 0, makeExercise(data, L_SIT_PRESS));
+    sortByRole(data.weeks[w].mon);
   });
 }
